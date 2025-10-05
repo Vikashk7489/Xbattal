@@ -1,0 +1,2555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xbattal - Earn Rewards</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary: #4a6bff;
+            --secondary: #6a11cb;
+            --success: #4CAF50;
+            --danger: #f44336;
+            --warning: #FF9800;
+            --dark: #333;
+            --light: #f8f9fa;
+            --gray: #6c757d;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            min-height: 100vh;
+            padding-bottom: 80px;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        /* Authentication Styles */
+        .auth-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            width: 100%;
+            max-width: 400px;
+            margin: 50px auto;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+        }
+
+        .auth-tabs {
+            display: flex;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 25px;
+        }
+
+        .auth-tab {
+            flex: 1;
+            text-align: center;
+            padding: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .auth-tab.active {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        .auth-form {
+            display: none;
+        }
+
+        .auth-form.active {
+            display: block;
+        }
+
+        .auth-title {
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 24px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.9);
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background-color: var(--secondary);
+            color: white;
+        }
+
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .btn-small {
+            padding: 8px 15px;
+            font-size: 14px;
+            width: auto;
+        }
+
+        .password-container {
+            position: relative;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top: 4px solid white;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .message {
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            text-align: center;
+            display: none;
+        }
+
+        .success {
+            background: rgba(76, 175, 80, 0.2);
+            border: 1px solid var(--success);
+        }
+
+        .error {
+            background: rgba(244, 67, 54, 0.2);
+            border: 1px solid var(--danger);
+        }
+
+        /* App Styles */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            margin-bottom: 20px;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo i {
+            color: gold;
+        }
+
+        .wallet {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .wallet-info h3 {
+            font-size: 14px;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .wallet-balance {
+            font-size: 28px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .wallet-balance i {
+            color: gold;
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .action-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            backdrop-filter: blur(10px);
+            transition: transform 0.3s, background 0.3s;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .action-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .action-card i {
+            font-size: 30px;
+            margin-bottom: 10px;
+            color: gold;
+        }
+
+        .action-card h3 {
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .action-card p {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-bottom: 15px;
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .section-title h2 {
+            font-size: 18px;
+        }
+
+        .section-title a {
+            color: white;
+            font-size: 14px;
+            text-decoration: none;
+            opacity: 0.8;
+        }
+
+        /* Color Trading Game Styles */
+        .bet-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+
+        .bet-amount-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+        }
+
+        .bet-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .bet-button {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .bet-button.active {
+            background: var(--primary);
+        }
+
+        .game-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .game-number {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            padding: 15px 5px;
+            text-align: center;
+            font-weight: bold;
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .game-number:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .game-number.selected {
+            background: var(--primary);
+            box-shadow: 0 0 10px rgba(74, 107, 255, 0.7);
+        }
+
+        .game-number .bet-amount {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            font-size: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 2px 5px;
+            border-radius: 10px;
+        }
+
+        .game-options {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .game-option {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            padding: 15px 5px;
+            text-align: center;
+            font-weight: bold;
+            transition: all 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .game-option:hover {
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .game-option.selected {
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.7);
+        }
+
+        .game-option.red {
+            background: rgba(244, 67, 54, 0.3);
+        }
+
+        .game-option.red.selected {
+            background: rgba(244, 67, 54, 0.7);
+        }
+
+        .game-option.big {
+            background: rgba(76, 175, 80, 0.3);
+        }
+
+        .game-option.big.selected {
+            background: rgba(76, 175, 80, 0.7);
+        }
+
+        .game-option .bet-amount {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            font-size: 10px;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 2px 5px;
+            border-radius: 10px;
+        }
+
+        .place-bet-btn {
+            margin-top: 10px;
+            background: var(--warning);
+        }
+
+        .timer {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+            margin-bottom: 15px;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .history {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .history-item {
+            min-width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .history-item.red {
+            background: rgba(244, 67, 54, 0.7);
+        }
+
+        .history-item.green {
+            background: rgba(76, 175, 80, 0.7);
+        }
+
+        .bet-history {
+            margin-top: 15px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .bet-history-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            font-size: 14px;
+        }
+
+        .bet-history-number {
+            font-weight: bold;
+        }
+
+        .bet-history-amount {
+            color: gold;
+        }
+
+        .bet-history-result.win {
+            color: var(--success);
+        }
+
+        .bet-history-result.lose {
+            color: var(--danger);
+        }
+
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .task-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .task-item:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .task-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .task-info {
+            flex: 1;
+        }
+
+        .task-info h4 {
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .task-info p {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .task-reward {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: bold;
+            color: gold;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            display: flex;
+            justify-content: space-around;
+            padding: 15px;
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            color: white;
+            text-decoration: none;
+            font-size: 12px;
+            opacity: 0.7;
+            transition: all 0.3s;
+        }
+
+        .nav-item.active {
+            opacity: 1;
+            color: gold;
+        }
+
+        .nav-item i {
+            font-size: 20px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 20px;
+            padding: 25px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: modalAppear 0.3s;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @keyframes modalAppear {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            font-size: 20px;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .tap-area {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 20px auto;
+            cursor: pointer;
+            transition: all 0.1s;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            user-select: none;
+        }
+
+        .tap-area:active {
+            transform: scale(0.95);
+            background: rgba(255, 255, 255, 0.25);
+        }
+
+        .tap-count {
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .wheel-container {
+            width: 250px;
+            height: 250px;
+            margin: 20px auto;
+            position: relative;
+        }
+
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: conic-gradient(
+                #ff6b6b, #ffa726, #ffee58, #66bb6a, 
+                #42a5f5, #5c6bc0, #ab47bc, #ff6b6b
+            );
+            position: relative;
+            transition: transform 3s cubic-bezier(0.2, 0.8, 0.3, 1);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .wheel-pointer {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 30px;
+            background: gold;
+            clip-path: polygon(50% 100%, 0 0, 100% 0);
+            z-index: 10;
+        }
+
+        .referral-code {
+            font-size: 24px;
+            font-weight: bold;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            letter-spacing: 2px;
+        }
+
+        .share-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .share-btn {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px;
+            border-radius: 10px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .share-btn.whatsapp {
+            background: #25D366;
+            color: white;
+        }
+
+        .share-btn.telegram {
+            background: #0088cc;
+            color: white;
+        }
+
+        .transaction-history {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .transaction-info h4 {
+            font-size: 16px;
+            margin-bottom: 5px;
+        }
+
+        .transaction-info p {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .transaction-amount {
+            font-weight: bold;
+        }
+
+        .status {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .status.pending {
+            background: rgba(255, 152, 0, 0.2);
+            color: var(--warning);
+        }
+
+        .status.success {
+            background: rgba(76, 175, 80, 0.2);
+            color: var(--success);
+        }
+
+        .status.failed {
+            background: rgba(244, 67, 54, 0.2);
+            color: var(--danger);
+        }
+
+        .profile-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            margin: 0 auto 15px;
+        }
+
+        .ad-container {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .ad-label {
+            font-size: 12px;
+            opacity: 0.7;
+            margin-bottom: 10px;
+        }
+
+        .ad-content {
+            height: 100px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        .ad-close {
+            background: var(--gray);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 8px 15px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .payment-qr {
+            width: 200px;
+            height: 200px;
+            background: white;
+            margin: 20px auto;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            color: black;
+            text-align: center;
+            padding: 10px;
+        }
+
+        .upi-id {
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            word-break: break-all;
+        }
+
+        .file-upload {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            margin: 20px 0;
+            cursor: pointer;
+        }
+
+        .file-upload i {
+            font-size: 40px;
+            margin-bottom: 10px;
+            opacity: 0.7;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .app-container {
+            display: none;
+        }
+
+        .profile-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <!-- Authentication Screen -->
+    <div class="auth-container" id="authContainer">
+        <div class="auth-tabs">
+            <div class="auth-tab active" data-auth="login">Login</div>
+            <div class="auth-tab" data-auth="register">Register</div>
+        </div>
+
+        <!-- Login Form -->
+        <div id="login-form" class="auth-form active">
+            <h2 class="auth-title">Login to Xbattal</h2>
+            
+            <div id="loginMessage" class="message"></div>
+            
+            <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" id="loginEmail" class="form-input" placeholder="Enter your email">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <div class="password-container">
+                    <input type="password" id="loginPassword" class="form-input" placeholder="Enter password">
+                    <button type="button" class="password-toggle" id="loginPasswordToggle">👁️</button>
+                </div>
+            </div>
+            <div class="loading" id="loginLoading">
+                <div class="spinner"></div>
+                <p>Logging in...</p>
+            </div>
+            <button id="loginBtn" class="btn btn-primary">Login</button>
+            <p style="text-align: center; margin-top: 15px;">
+                <a href="#" id="forgotPassword" style="color: white;">Forgot Password?</a>
+            </p>
+        </div>
+
+        <!-- Register Form -->
+        <div id="register-form" class="auth-form">
+            <h2 class="auth-title">Join Xbattal</h2>
+            
+            <div id="registerMessage" class="message"></div>
+            
+            <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" id="registerName" class="form-input" placeholder="Enter your full name">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Mobile Number</label>
+                <input type="tel" id="registerMobile" class="form-input" placeholder="Enter mobile number">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" id="registerEmail" class="form-input" placeholder="Enter email address">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <div class="password-container">
+                    <input type="password" id="registerPassword" class="form-input" placeholder="Create password">
+                    <button type="button" class="password-toggle" id="registerPasswordToggle">👁️</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Confirm Password</label>
+                <div class="password-container">
+                    <input type="password" id="registerConfirmPassword" class="form-input" placeholder="Confirm password">
+                    <button type="button" class="password-toggle" id="registerConfirmPasswordToggle">👁️</button>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Referral Code (Optional)</label>
+                <input type="text" id="registerReferral" class="form-input" placeholder="Enter referral code if any">
+            </div>
+            <div class="loading" id="registerLoading">
+                <div class="spinner"></div>
+                <p>Creating account...</p>
+            </div>
+            <button id="registerBtn" class="btn btn-primary">Create Account</button>
+        </div>
+    </div>
+
+    <!-- Main App Screen -->
+    <div class="container app-container" id="appContainer">
+        <!-- Header -->
+        <header>
+            <div class="logo">
+                <i class="fas fa-coins"></i>
+                <span>Xbattal</span>
+            </div>
+            <div class="profile-icon">
+                <i class="fas fa-user" id="openProfile"></i>
+            </div>
+        </header>
+
+        <!-- Wallet Section -->
+        <div class="wallet">
+            <div class="wallet-info">
+                <h3>Your Balance</h3>
+                <div class="wallet-balance">
+                    <i class="fas fa-coins"></i>
+                    <span id="balance">0</span> coins
+                </div>
+            </div>
+            <div class="wallet-actions">
+                <button class="btn btn-success" id="withdrawBtn">Withdraw</button>
+            </div>
+        </div>
+
+        <!-- Banner Ad -->
+        <div class="ad-container">
+            <div class="ad-label">Advertisement</div>
+            <div class="ad-content">
+                <!-- 🆔 AdMob Banner Ad Unit ID Placeholder -->
+                <p>Banner Ad - ca-app-pub-3940256099942544/6300978111</p>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="actions">
+            <div class="action-card">
+                <i class="fas fa-hand-point-up"></i>
+                <h3>Tap to Earn</h3>
+                <p>Tap 5 times to earn 1 coin</p>
+                <button class="btn" id="tapBtn">Start Tapping</button>
+            </div>
+            <div class="action-card">
+                <i class="fas fa-play-circle"></i>
+                <h3>Watch Ad</h3>
+                <p>Watch an ad to earn 5 coins</p>
+                <button class="btn btn-warning" id="watchAdBtn">Watch Now</button>
+            </div>
+        </div>
+
+        <!-- Color Trading Game -->
+        <div class="section">
+            <div class="section-title">
+                <h2>Color Trading</h2>
+                <a href="#" id="viewGameHistory">History</a>
+            </div>
+            
+            <div class="timer" id="gameTimer">01:00</div>
+            
+            <!-- Bet Controls -->
+            <div class="bet-controls">
+                <input type="number" id="betAmount" class="bet-amount-input" placeholder="Enter bet amount" min="1" value="10">
+                <div class="bet-buttons">
+                    <button class="bet-button" data-multiplier="1">1x</button>
+                    <button class="bet-button" data-multiplier="2">2x</button>
+                    <button class="bet-button active" data-multiplier="5">5x</button>
+                    <button class="bet-button" data-multiplier="10">10x</button>
+                </div>
+            </div>
+            
+            <div class="game-grid">
+                <div class="game-number" data-number="1">1</div>
+                <div class="game-number" data-number="2">2</div>
+                <div class="game-number" data-number="3">3</div>
+                <div class="game-number" data-number="4">4</div>
+                <div class="game-number" data-number="5">5</div>
+                <div class="game-number" data-number="6">6</div>
+                <div class="game-number" data-number="7">7</div>
+                <div class="game-number" data-number="8">8</div>
+                <div class="game-number" data-number="9">9</div>
+            </div>
+            
+            <div class="game-options">
+                <div class="game-option red" data-option="red">Red</div>
+                <div class="game-option big" data-option="big">Big</div>
+            </div>
+            
+            <button class="btn place-bet-btn" id="placeBetBtn">Place Bet</button>
+            
+            <div class="history" id="gameHistory">
+                <!-- Game history will be populated by JavaScript -->
+            </div>
+            
+            <!-- Bet History -->
+            <div class="bet-history" id="betHistory">
+                <!-- Bet history will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Tasks Section -->
+        <div class="section">
+            <div class="section-title">
+                <h2>Earn More</h2>
+                <a href="#" id="viewAllTasks">View All</a>
+            </div>
+            
+            <div class="task-list">
+                <div class="task-item">
+                    <div class="task-icon">
+                        <i class="fab fa-youtube"></i>
+                    </div>
+                    <div class="task-info">
+                        <h4>Follow on YouTube</h4>
+                        <p>Subscribe to our channel</p>
+                    </div>
+                    <div class="task-reward">
+                        <i class="fas fa-coins"></i>
+                        <span>50</span>
+                    </div>
+                </div>
+                
+                <div class="task-item">
+                    <div class="task-icon">
+                        <i class="fab fa-telegram"></i>
+                    </div>
+                    <div class="task-info">
+                        <h4>Join Telegram</h4>
+                        <p>Join our Telegram channel</p>
+                    </div>
+                    <div class="task-reward">
+                        <i class="fas fa-coins"></i>
+                        <span>30</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Referral Section -->
+        <div class="section">
+            <div class="section-title">
+                <h2>Refer & Earn</h2>
+            </div>
+            
+            <p style="text-align: center; margin-bottom: 15px;">Invite friends and earn 20 coins for each referral</p>
+            
+            <div class="referral-code" id="referralCode">XB12345</div>
+            
+            <div class="share-buttons">
+                <button class="share-btn whatsapp" id="shareWhatsApp">
+                    <i class="fab fa-whatsapp"></i> WhatsApp
+                </button>
+                <button class="share-btn telegram" id="shareTelegram">
+                    <i class="fab fa-telegram"></i> Telegram
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav app-container" id="bottomNav">
+        <a href="#" class="nav-item active">
+            <i class="fas fa-home"></i>
+            <span>Home</span>
+        </a>
+        <a href="#" class="nav-item" id="spinNav">
+            <i class="fas fa-sync-alt"></i>
+            <span>Spin</span>
+        </a>
+        <a href="#" class="nav-item" id="depositNav">
+            <i class="fas fa-money-bill-wave"></i>
+            <span>Deposit</span>
+        </a>
+        <a href="#" class="nav-item" id="profileNav">
+            <i class="fas fa-user"></i>
+            <span>Profile</span>
+        </a>
+    </div>
+
+    <!-- Tap to Earn Modal -->
+    <div id="tapModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Tap to Earn</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            
+            <div class="tap-count" id="tapCount">Taps: 0/5</div>
+            
+            <div class="tap-area" id="tapArea">
+                <i class="fas fa-hand-point-up" style="font-size: 40px;"></i>
+            </div>
+            
+            <p style="text-align: center; margin-bottom: 20px;">Tap the circle 5 times to earn 1 coin</p>
+            
+            <!-- 🆔 AdMob Rewarded Ad Unit ID Placeholder -->
+            <div class="ad-container" id="tapAd" style="display: none;">
+                <div class="ad-label">Advertisement</div>
+                <div class="ad-content">
+                    <p>Rewarded Ad - ca-app-pub-3940256099942544/5224354917</p>
+                </div>
+                <button class="ad-close" id="closeTapAd">Close Ad</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Spin Wheel Modal -->
+    <div id="spinModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Spin the Wheel</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            
+            <p style="text-align: center; margin-bottom: 20px;">Spin to win up to <strong>50 coins</strong>!</p>
+            
+            <div class="wheel-container">
+                <div class="wheel-pointer"></div>
+                <div class="wheel" id="wheel"></div>
+            </div>
+            
+            <button class="btn" id="spinBtn" style="margin-top: 20px;">Spin (10 coins)</button>
+            
+            <!-- 🆔 AdMob Rewarded Ad Unit ID Placeholder -->
+            <div class="ad-container" id="spinAd" style="display: none;">
+                <div class="ad-label">Advertisement</div>
+                <div class="ad-content">
+                    <p>Rewarded Ad - ca-app-pub-3940256099942544/5224354917</p>
+                </div>
+                <button class="ad-close" id="closeSpinAd">Close Ad</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Profile Modal -->
+    <div id="profileModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Your Profile</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            
+            <div class="profile-header">
+                <div class="profile-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <h2 id="profileName">User Name</h2>
+                <p id="profileEmail">user@example.com</p>
+            </div>
+            
+            <div class="profile-stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalEarned">0</div>
+                    <div class="stat-label">Total Earned</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalWithdrawn">0</div>
+                    <div class="stat-label">Total Withdrawn</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalBets">0</div>
+                    <div class="stat-label">Total Bets</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="winRate">0%</div>
+                    <div class="stat-label">Win Rate</div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="editName">Full Name</label>
+                <input type="text" id="editName" class="form-control">
+            </div>
+            
+            <div class="form-group">
+                <label for="editUPI">UPI ID</label>
+                <input type="text" id="editUPI" class="form-control" placeholder="Enter your UPI ID for withdrawals">
+            </div>
+            
+            <button class="btn" id="saveProfileChanges">Save Changes</button>
+            
+            <div class="section-title" style="margin-top: 30px;">
+                <h2>Transaction History</h2>
+            </div>
+            
+            <div class="transaction-history">
+                <!-- Transaction history will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Withdrawal Modal -->
+    <div id="withdrawModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Withdraw Coins</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            
+            <div class="form-group">
+                <label for="withdrawAmount">Coins to Withdraw</label>
+                <input type="number" id="withdrawAmount" class="form-control" placeholder="Enter coins">
+            </div>
+            
+            <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+                <p style="margin-bottom: 10px;">Conversion Rate: 100 coins = ₹1</p>
+                <p id="withdrawValue" style="font-weight: bold; font-size: 18px;">₹0.00</p>
+            </div>
+            
+            <button class="btn btn-success" id="confirmWithdraw">Request Withdrawal</button>
+            
+            <div class="section-title" style="margin-top: 30px;">
+                <h2>Withdrawal History</h2>
+            </div>
+            
+            <div class="transaction-history">
+                <!-- Withdrawal history will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Deposit Modal -->
+    <div id="depositModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Deposit Money</h2>
+                <button class="close-modal">&times;</button>
+            </div>
+            
+            <p style="text-align: center; margin-bottom: 20px;">Send money to the UPI ID below and upload payment screenshot</p>
+            
+            <div class="payment-qr">
+                <!-- QR Code would be displayed here -->
+                <div>QR Code Image</div>
+            </div>
+            
+            <div class="upi-id" id="adminUPI">admin@xbattal</div>
+            
+            <div class="file-upload" id="fileUploadArea">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <p>Click to upload payment screenshot</p>
+                <input type="file" id="paymentScreenshot" class="file-input" accept="image/*">
+            </div>
+            
+            <div id="fileName" style="text-align: center; margin: 10px 0;"></div>
+            
+            <div class="form-group">
+                <label for="depositAmount">Amount Deposited (₹)</label>
+                <input type="number" id="depositAmount" class="form-control" placeholder="Enter amount in rupees">
+            </div>
+            
+            <button class="btn btn-success" id="submitDeposit">Submit Deposit Request</button>
+            
+            <div class="section-title" style="margin-top: 30px;">
+                <h2>Deposit History</h2>
+            </div>
+            
+            <div class="transaction-history">
+                <!-- Deposit history will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Ad Modal -->
+    <div id="adModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Watch Ad to Earn</h2>
+            </div>
+            
+            <!-- 🆔 AdMob Rewarded Ad Unit ID Placeholder -->
+            <div class="ad-container">
+                <div class="ad-label">Advertisement</div>
+                <div class="ad-content">
+                    <p>Rewarded Ad - ca-app-pub-3940256099942544/5224354917</p>
+                </div>
+                <button class="btn btn-warning" id="adComplete" style="margin-top: 15px;">Complete Ad</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.10/firebase-database-compat.js"></script>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+  apiKey: "AIzaSyDebrQUV5MH2Rdyf0zzshL8tH8hcTLdbaA",
+  authDomain: "zeadu-73cdb.firebaseapp.com",
+  databaseURL: "https://zeadu-73cdb-default-rtdb.firebaseio.com",
+  projectId: "zeadu-73cdb",
+  storageBucket: "zeadu-73cdb.firebasestorage.app",
+  messagingSenderId: "810642472499",
+  appId: "1:810642472499:web:7500942c9c653d36d1ed46"
+};
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const database = firebase.database();
+
+        // DOM Elements
+        const authContainer = document.getElementById('authContainer');
+        const appContainer = document.getElementById('appContainer');
+        const bottomNav = document.getElementById('bottomNav');
+        
+        // Auth elements
+        const authTabs = document.querySelectorAll('.auth-tab');
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const loginEmail = document.getElementById('loginEmail');
+        const loginPassword = document.getElementById('loginPassword');
+        const loginPasswordToggle = document.getElementById('loginPasswordToggle');
+        const loginBtn = document.getElementById('loginBtn');
+        const loginLoading = document.getElementById('loginLoading');
+        const loginMessage = document.getElementById('loginMessage');
+        const forgotPassword = document.getElementById('forgotPassword');
+        const registerName = document.getElementById('registerName');
+        const registerMobile = document.getElementById('registerMobile');
+        const registerEmail = document.getElementById('registerEmail');
+        const registerPassword = document.getElementById('registerPassword');
+        const registerPasswordToggle = document.getElementById('registerPasswordToggle');
+        const registerConfirmPassword = document.getElementById('registerConfirmPassword');
+        const registerConfirmPasswordToggle = document.getElementById('registerConfirmPasswordToggle');
+        const registerReferral = document.getElementById('registerReferral');
+        const registerBtn = document.getElementById('registerBtn');
+        const registerLoading = document.getElementById('registerLoading');
+        const registerMessage = document.getElementById('registerMessage');
+        
+        // App elements
+        const balanceElement = document.getElementById('balance');
+        const tapCountElement = document.getElementById('tapCount');
+        const tapArea = document.getElementById('tapArea');
+        const wheel = document.getElementById('wheel');
+        const spinBtn = document.getElementById('spinBtn');
+        const referralCodeElement = document.getElementById('referralCode');
+        const gameTimer = document.getElementById('gameTimer');
+        const gameHistory = document.getElementById('gameHistory');
+        const betHistory = document.getElementById('betHistory');
+        
+        // Color Trading Elements
+        const betAmountInput = document.getElementById('betAmount');
+        const betButtons = document.querySelectorAll('.bet-button');
+        const gameNumbers = document.querySelectorAll('.game-number');
+        const gameOptions = document.querySelectorAll('.game-option');
+        const placeBetBtn = document.getElementById('placeBetBtn');
+        
+        const tapBtn = document.getElementById('tapBtn');
+        const watchAdBtn = document.getElementById('watchAdBtn');
+        const openProfileBtn = document.getElementById('openProfile');
+        const withdrawBtn = document.getElementById('withdrawBtn');
+        const saveProfileChangesBtn = document.getElementById('saveProfileChanges');
+        const confirmWithdrawBtn = document.getElementById('confirmWithdraw');
+        const adCompleteBtn = document.getElementById('adComplete');
+        const closeTapAdBtn = document.getElementById('closeTapAd');
+        const closeSpinAdBtn = document.getElementById('closeSpinAd');
+        const depositNav = document.getElementById('depositNav');
+        const profileNav = document.getElementById('profileNav');
+        const spinNav = document.getElementById('spinNav');
+        
+        const editNameInput = document.getElementById('editName');
+        const editUPIInput = document.getElementById('editUPI');
+        const withdrawAmountInput = document.getElementById('withdrawAmount');
+        const withdrawValueElement = document.getElementById('withdrawValue');
+        const adminUPIElement = document.getElementById('adminUPI');
+        const fileUploadArea = document.getElementById('fileUploadArea');
+        const paymentScreenshot = document.getElementById('paymentScreenshot');
+        const fileNameElement = document.getElementById('fileName');
+        const depositAmountInput = document.getElementById('depositAmount');
+        const submitDepositBtn = document.getElementById('submitDeposit');
+        
+        const shareWhatsAppBtn = document.getElementById('shareWhatsApp');
+        const shareTelegramBtn = document.getElementById('shareTelegram');
+
+        // Profile Stats
+        const totalEarnedElement = document.getElementById('totalEarned');
+        const totalWithdrawnElement = document.getElementById('totalWithdrawn');
+        const totalBetsElement = document.getElementById('totalBets');
+        const winRateElement = document.getElementById('winRate');
+
+        // Modals
+        const tapModal = document.getElementById('tapModal');
+        const spinModal = document.getElementById('spinModal');
+        const profileModal = document.getElementById('profileModal');
+        const withdrawModal = document.getElementById('withdrawModal');
+        const depositModal = document.getElementById('depositModal');
+        const adModal = document.getElementById('adModal');
+
+        // User data
+        let userData = {
+            name: '',
+            email: '',
+            mobile: '',
+            upi: '',
+            balance: 0,
+            tapCount: 0,
+            referralCode: '',
+            transactions: [],
+            gameHistory: [],
+            betHistory: [],
+            stats: {
+                totalEarned: 0,
+                totalWithdrawn: 0,
+                totalBets: 0,
+                wins: 0,
+                losses: 0
+            }
+        };
+
+        // Game state
+        let gameState = {
+            timer: 60,
+            timerInterval: null,
+            currentBets: [],
+            roundHistory: [],
+            selectedNumber: null,
+            selectedOption: null,
+            betMultiplier: 5
+        };
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            setupEventListeners();
+            checkAuthState();
+            loadAdminSettings();
+        });
+
+        // Check authentication state
+        function checkAuthState() {
+            auth.onAuthStateChanged(user => {
+                if (user) {
+                    console.log("User is signed in:", user.email);
+                    // User is signed in, show app
+                    showApp(user);
+                    loadUserData(user.uid);
+                } else {
+                    console.log("User is signed out");
+                    // User is signed out, show auth
+                    showAuth();
+                }
+            });
+        }
+
+        // Load admin settings from Firebase
+        function loadAdminSettings() {
+            database.ref('admin/settings').on('value', (snapshot) => {
+                if (snapshot.exists()) {
+                    const settings = snapshot.val();
+                    adminUPIElement.textContent = settings.upiId || 'admin@xbattal';
+                }
+            });
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Auth tabs
+            authTabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const authType = this.getAttribute('data-auth');
+                    switchAuthTab(authType);
+                });
+            });
+            
+            // Password toggles
+            loginPasswordToggle.addEventListener('click', function() {
+                togglePasswordVisibility(loginPassword, loginPasswordToggle);
+            });
+            
+            registerPasswordToggle.addEventListener('click', function() {
+                togglePasswordVisibility(registerPassword, registerPasswordToggle);
+            });
+            
+            registerConfirmPasswordToggle.addEventListener('click', function() {
+                togglePasswordVisibility(registerConfirmPassword, registerConfirmPasswordToggle);
+            });
+            
+            // Login button
+            loginBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                handleLogin();
+            });
+            
+            // Register button
+            registerBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                handleRegister();
+            });
+            
+            // Forgot password
+            forgotPassword.addEventListener('click', function(e) {
+                e.preventDefault();
+                handleForgotPassword();
+            });
+            
+            // Modal openers
+            tapBtn.addEventListener('click', () => openModal(tapModal));
+            watchAdBtn.addEventListener('click', () => openModal(adModal));
+            openProfileBtn.addEventListener('click', () => openModal(profileModal));
+            withdrawBtn.addEventListener('click', () => openModal(withdrawModal));
+            spinNav.addEventListener('click', () => openModal(spinModal));
+            depositNav.addEventListener('click', () => openModal(depositModal));
+            profileNav.addEventListener('click', () => openModal(profileModal));
+            
+            // Modal closers
+            document.querySelectorAll('.close-modal').forEach(btn => {
+                btn.addEventListener('click', closeAllModals);
+            });
+            
+            // Tap to earn
+            tapArea.addEventListener('click', handleTap);
+            
+            // Spin wheel
+            spinBtn.addEventListener('click', spinWheel);
+            
+            // Save profile changes
+            saveProfileChangesBtn.addEventListener('click', saveProfileChanges);
+            
+            // Withdrawal
+            confirmWithdrawBtn.addEventListener('click', requestWithdrawal);
+            withdrawAmountInput.addEventListener('input', updateWithdrawalValue);
+            
+            // Ad completion
+            adCompleteBtn.addEventListener('click', completeAd);
+            closeTapAdBtn.addEventListener('click', () => {
+                document.getElementById('tapAd').style.display = 'none';
+                addCoins(1);
+                closeAllModals();
+            });
+            closeSpinAdBtn.addEventListener('click', () => {
+                document.getElementById('spinAd').style.display = 'none';
+            });
+            
+            // Deposit
+            fileUploadArea.addEventListener('click', () => {
+                paymentScreenshot.click();
+            });
+            
+            paymentScreenshot.addEventListener('change', function() {
+                if (this.files.length > 0) {
+                    fileNameElement.textContent = this.files[0].name;
+                }
+            });
+            
+            submitDepositBtn.addEventListener('click', submitDepositRequest);
+            
+            // Share buttons
+            shareWhatsAppBtn.addEventListener('click', shareOnWhatsApp);
+            shareTelegramBtn.addEventListener('click', shareOnTelegram);
+            
+            // Color Trading Game
+            betButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    betButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                    gameState.betMultiplier = parseInt(this.dataset.multiplier);
+                    updateBetAmount();
+                });
+            });
+            
+            gameNumbers.forEach(number => {
+                number.addEventListener('click', function() {
+                    gameNumbers.forEach(n => n.classList.remove('selected'));
+                    this.classList.add('selected');
+                    gameState.selectedNumber = this.dataset.number;
+                    gameState.selectedOption = null;
+                    gameOptions.forEach(option => option.classList.remove('selected'));
+                    updateSelectedBetDisplay();
+                });
+            });
+            
+            gameOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    gameOptions.forEach(o => o.classList.remove('selected'));
+                    this.classList.add('selected');
+                    gameState.selectedOption = this.dataset.option;
+                    gameState.selectedNumber = null;
+                    gameNumbers.forEach(n => n.classList.remove('selected'));
+                    updateSelectedBetDisplay();
+                });
+            });
+            
+            placeBetBtn.addEventListener('click', placeBet);
+            betAmountInput.addEventListener('input', updateSelectedBetDisplay);
+        }
+
+        // Update selected bet display
+        function updateSelectedBetDisplay() {
+            const betAmount = parseInt(betAmountInput.value) || 0;
+            const displayAmount = betAmount * gameState.betMultiplier;
+            
+            // Clear previous bet amounts
+            document.querySelectorAll('.bet-amount').forEach(el => el.remove());
+            
+            // Add bet amount to selected item
+            if (gameState.selectedNumber) {
+                const selectedNumber = document.querySelector(`.game-number[data-number="${gameState.selectedNumber}"]`);
+                const betAmountEl = document.createElement('div');
+                betAmountEl.className = 'bet-amount';
+                betAmountEl.textContent = displayAmount;
+                selectedNumber.appendChild(betAmountEl);
+            }
+            
+            if (gameState.selectedOption) {
+                const selectedOption = document.querySelector(`.game-option[data-option="${gameState.selectedOption}"]`);
+                const betAmountEl = document.createElement('div');
+                betAmountEl.className = 'bet-amount';
+                betAmountEl.textContent = displayAmount;
+                selectedOption.appendChild(betAmountEl);
+            }
+        }
+
+        // Update bet amount based on multiplier
+        function updateBetAmount() {
+            const baseAmount = parseInt(betAmountInput.value) || 10;
+            updateSelectedBetDisplay();
+        }
+
+        // Switch between login and register tabs
+        function switchAuthTab(authType) {
+            authTabs.forEach(tab => {
+                if (tab.getAttribute('data-auth') === authType) {
+                    tab.classList.add('active');
+                } else {
+                    tab.classList.remove('active');
+                }
+            });
+            
+            if (authType === 'login') {
+                loginForm.classList.add('active');
+                registerForm.classList.remove('active');
+            } else {
+                loginForm.classList.remove('active');
+                registerForm.classList.add('active');
+            }
+        }
+
+        // Toggle password visibility
+        function togglePasswordVisibility(passwordField, toggleButton) {
+            if (passwordField.type === 'password') {
+                passwordField.type = 'text';
+                toggleButton.textContent = '🙈';
+            } else {
+                passwordField.type = 'password';
+                toggleButton.textContent = '👁️';
+            }
+        }
+
+        // Show authentication screen
+        function showAuth() {
+            authContainer.style.display = 'block';
+            appContainer.style.display = 'none';
+            bottomNav.style.display = 'none';
+        }
+
+        // Show main app screen
+        function showApp(user) {
+            authContainer.style.display = 'none';
+            appContainer.style.display = 'block';
+            bottomNav.style.display = 'flex';
+        }
+
+        // Load user data from Firebase
+        function loadUserData(userId) {
+            database.ref('users/' + userId).on('value', (snapshot) => {
+                if (snapshot.exists()) {
+                    userData = snapshot.val();
+                    updateUI();
+                } else {
+                    // Create new user data if doesn't exist
+                    const user = auth.currentUser;
+                    userData = {
+                        name: user.displayName || '',
+                        email: user.email,
+                        mobile: userData.mobile || '',
+                        upi: userData.upi || '',
+                        balance: 50, // Starting bonus
+                        tapCount: 0,
+                        referralCode: generateReferralCode(),
+                        transactions: [],
+                        gameHistory: [],
+                        betHistory: [],
+                        stats: {
+                            totalEarned: 0,
+                            totalWithdrawn: 0,
+                            totalBets: 0,
+                            wins: 0,
+                            losses: 0
+                        }
+                    };
+                    saveUserData();
+                }
+            });
+        }
+
+        // Save user data to Firebase
+        function saveUserData() {
+            const user = auth.currentUser;
+            if (user) {
+                database.ref('users/' + user.uid).set(userData);
+            }
+        }
+
+        // Update UI with user data
+        function updateUI() {
+            balanceElement.textContent = userData.balance;
+            editNameInput.value = userData.name;
+            editUPIInput.value = userData.upi || '';
+            referralCodeElement.textContent = userData.referralCode;
+            
+            // Update profile modal
+            document.getElementById('profileName').textContent = userData.name;
+            document.getElementById('profileEmail').textContent = userData.email;
+            
+            // Update profile stats
+            totalEarnedElement.textContent = userData.stats.totalEarned || 0;
+            totalWithdrawnElement.textContent = userData.stats.totalWithdrawn || 0;
+            totalBetsElement.textContent = userData.stats.totalBets || 0;
+            
+            const winRate = userData.stats.totalBets > 0 ? 
+                Math.round((userData.stats.wins / userData.stats.totalBets) * 100) : 0;
+            winRateElement.textContent = `${winRate}%`;
+            
+            // Update transaction history
+            updateTransactionHistory();
+            
+            // Update bet history
+            updateBetHistory();
+        }
+
+        // Handle user login with Firebase
+        async function handleLogin() {
+            const email = loginEmail.value.trim();
+            const password = loginPassword.value.trim();
+            
+            if (!email || !password) {
+                showMessage(loginMessage, 'Please enter both email and password', 'error');
+                return;
+            }
+            
+            // Show loading
+            loginLoading.style.display = 'block';
+            loginBtn.disabled = true;
+            
+            try {
+                // Sign in with Firebase
+                const userCredential = await auth.signInWithEmailAndPassword(email, password);
+                const user = userCredential.user;
+                
+                showMessage(loginMessage, 'Login successful!', 'success');
+                console.log("User logged in:", user.email);
+                
+            } catch (error) {
+                console.error("Login error:", error);
+                let errorMessage = 'Login failed. Please try again.';
+                
+                // Handle specific Firebase auth errors
+                switch(error.code) {
+                    case 'auth/user-not-found':
+                        errorMessage = 'No account found with this email.';
+                        break;
+                    case 'auth/wrong-password':
+                        errorMessage = 'Incorrect password.';
+                        break;
+                    case 'auth/invalid-email':
+                        errorMessage = 'Invalid email address.';
+                        break;
+                    case 'auth/user-disabled':
+                        errorMessage = 'This account has been disabled.';
+                        break;
+                }
+                
+                showMessage(loginMessage, errorMessage, 'error');
+            } finally {
+                // Hide loading
+                loginLoading.style.display = 'none';
+                loginBtn.disabled = false;
+            }
+        }
+
+        // Handle user registration with Firebase
+        async function handleRegister() {
+            const name = registerName.value.trim();
+            const mobile = registerMobile.value.trim();
+            const email = registerEmail.value.trim();
+            const password = registerPassword.value.trim();
+            const confirmPassword = registerConfirmPassword.value.trim();
+            const referralCode = registerReferral.value.trim();
+            
+            // Validation
+            if (!name || !mobile || !email || !password || !confirmPassword) {
+                showMessage(registerMessage, 'Please fill in all required fields', 'error');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                showMessage(registerMessage, 'Passwords do not match', 'error');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showMessage(registerMessage, 'Password must be at least 6 characters long', 'error');
+                return;
+            }
+            
+            // Show loading
+            registerLoading.style.display = 'block';
+            registerBtn.disabled = true;
+            
+            try {
+                // Create user with Firebase Auth
+                const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                const user = userCredential.user;
+                
+                // Generate referral code for new user
+                const userReferralCode = generateReferralCode();
+                
+                // Create user data
+                userData = {
+                    name: name,
+                    mobile: mobile,
+                    email: email,
+                    upi: '',
+                    balance: 50, // Bonus coins for new registration
+                    tapCount: 0,
+                    referralCode: userReferralCode,
+                    referredBy: referralCode || null,
+                    transactions: [],
+                    gameHistory: [],
+                    betHistory: [],
+                    stats: {
+                        totalEarned: 50,
+                        totalWithdrawn: 0,
+                        totalBets: 0,
+                        wins: 0,
+                        losses: 0
+                    },
+                    createdAt: Date.now()
+                };
+                
+                // Save to Firebase
+                await database.ref('users/' + user.uid).set(userData);
+                
+                showMessage(registerMessage, 'Registration successful! Welcome to Xbattal.', 'success');
+                console.log("User registered:", user.email);
+                
+                // If referred by someone, reward the referrer
+                if (referralCode) {
+                    await handleReferral(referralCode, user.uid);
+                }
+                
+            } catch (error) {
+                console.error("Registration error:", error);
+                let errorMessage = 'Registration failed. Please try again.';
+                
+                // Handle specific Firebase auth errors
+                switch(error.code) {
+                    case 'auth/email-already-in-use':
+                        errorMessage = 'This email is already registered.';
+                        break;
+                    case 'auth/invalid-email':
+                        errorMessage = 'Invalid email address.';
+                        break;
+                    case 'auth/weak-password':
+                        errorMessage = 'Password is too weak.';
+                        break;
+                    case 'auth/operation-not-allowed':
+                        errorMessage = 'Email/password accounts are not enabled.';
+                        break;
+                }
+                
+                showMessage(registerMessage, errorMessage, 'error');
+            } finally {
+                // Hide loading
+                registerLoading.style.display = 'none';
+                registerBtn.disabled = false;
+            }
+        }
+
+        // Handle referral system
+        async function handleReferral(referralCode, newUserId) {
+            try {
+                // Find user with this referral code
+                const usersRef = database.ref('users');
+                const snapshot = await usersRef.orderByChild('referralCode').equalTo(referralCode).once('value');
+                
+                if (snapshot.exists()) {
+                    // Get the referrer's data
+                    const referrerData = Object.values(snapshot.val())[0];
+                    const referrerId = Object.keys(snapshot.val())[0];
+                    
+                    // Update referrer's coins
+                    await usersRef.child(referrerId).update({
+                        balance: referrerData.balance + 25,
+                        'stats.totalEarned': (referrerData.stats?.totalEarned || 0) + 25
+                    });
+                    
+                    console.log("Referral processed successfully. Referrer:", referrerData.name);
+                } else {
+                    console.log("Invalid referral code:", referralCode);
+                }
+            } catch (error) {
+                console.error("Error processing referral:", error);
+            }
+        }
+
+        // Handle forgot password with Firebase
+        async function handleForgotPassword() {
+            const email = loginEmail.value.trim();
+            
+            if (!email) {
+                showMessage(loginMessage, 'Please enter your email address to reset password', 'error');
+                return;
+            }
+            
+            try {
+                await auth.sendPasswordResetEmail(email);
+                showMessage(loginMessage, 'Password reset email sent! Check your inbox.', 'success');
+            } catch (error) {
+                console.error("Password reset error:", error);
+                let errorMessage = 'Failed to send reset email. Please try again.';
+                
+                if (error.code === 'auth/user-not-found') {
+                    errorMessage = 'No account found with this email.';
+                } else if (error.code === 'auth/invalid-email') {
+                    errorMessage = 'Invalid email address.';
+                }
+                
+                showMessage(loginMessage, errorMessage, 'error');
+            }
+        }
+
+        // Open modal
+        function openModal(modal) {
+            closeAllModals();
+            modal.style.display = 'flex';
+        }
+
+        // Close all modals
+        function closeAllModals() {
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.style.display = 'none';
+            });
+        }
+
+        // Handle tap to earn
+        function handleTap() {
+            userData.tapCount++;
+            tapCountElement.textContent = `Taps: ${userData.tapCount}/5`;
+            
+            if (userData.tapCount >= 5) {
+                userData.tapCount = 0;
+                tapCountElement.textContent = `Taps: 0/5`;
+                
+                // Show ad after 5 taps
+                document.getElementById('tapAd').style.display = 'block';
+            }
+            
+            saveUserData();
+        }
+
+        // Spin the wheel
+        function spinWheel() {
+            if (userData.balance < 10) {
+                alert('You need at least 10 coins to spin the wheel');
+                return;
+            }
+            
+            // Deduct spin cost
+            userData.balance -= 10;
+            updateUI();
+            saveUserData();
+            
+            // Random rotation (3-5 full rotations + random segment)
+            const segments = 8;
+            const segmentAngle = 360 / segments;
+            const winningSegment = Math.floor(Math.random() * segments);
+            const extraRotation = winningSegment * segmentAngle;
+            const fullRotations = 3 + Math.floor(Math.random() * 3); // 3-5 full rotations
+            const totalRotation = fullRotations * 360 + extraRotation;
+            
+            // Apply rotation
+            wheel.style.transform = `rotate(${totalRotation}deg)`;
+            
+            // Disable spin button during animation
+            spinBtn.disabled = true;
+            
+            // Calculate reward after animation
+            setTimeout(() => {
+                const rewards = [5, 10, 15, 20, 25, 30, 40, 50];
+                const reward = rewards[winningSegment];
+                
+                // Show ad after spin
+                document.getElementById('spinAd').style.display = 'block';
+                
+                // Add reward after ad is closed
+                setTimeout(() => {
+                    addCoins(reward);
+                    alert(`Congratulations! You won ${reward} coins!`);
+                }, 500);
+                
+                // Re-enable spin button
+                spinBtn.disabled = false;
+            }, 3000);
+        }
+
+        // Add coins to balance
+        function addCoins(amount) {
+            userData.balance += amount;
+            userData.stats.totalEarned = (userData.stats.totalEarned || 0) + amount;
+            updateUI();
+            saveUserData();
+            
+            // Add transaction record
+            userData.transactions.unshift({
+                type: 'credit',
+                amount: amount,
+                description: 'Earned coins',
+                date: new Date().toLocaleDateString(),
+                status: 'success'
+            });
+            
+            saveUserData();
+            updateTransactionHistory();
+        }
+
+        // Complete ad watching
+        function completeAd() {
+            addCoins(5);
+            closeAllModals();
+        }
+
+        // Generate referral code
+        function generateReferralCode() {
+            const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+            let code = 'XB';
+            for (let i = 0; i < 5; i++) {
+                code += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return code;
+        }
+
+        // Update withdrawal value based on coins
+        function updateWithdrawalValue() {
+            const coins = parseInt(withdrawAmountInput.value) || 0;
+            const rupees = coins / 100; // 100 coins = ₹1
+            withdrawValueElement.textContent = `₹${rupees.toFixed(2)}`;
+        }
+
+        // Request withdrawal
+        function requestWithdrawal() {
+            const coins = parseInt(withdrawAmountInput.value) || 0;
+            
+            if (coins < 100) {
+                alert('Minimum withdrawal is 100 coins');
+                return;
+            }
+            
+            if (coins > userData.balance) {
+                alert('Insufficient balance');
+                return;
+            }
+            
+            if (!userData.upi) {
+                alert('Please set your UPI ID in profile settings');
+                openModal(profileModal);
+                return;
+            }
+            
+            // Deduct coins
+            userData.balance -= coins;
+            userData.stats.totalWithdrawn = (userData.stats.totalWithdrawn || 0) + coins;
+            updateUI();
+            
+            // Add to transaction history
+            userData.transactions.unshift({
+                type: 'debit',
+                amount: coins,
+                description: 'Withdrawal request',
+                date: new Date().toLocaleDateString(),
+                status: 'pending'
+            });
+            
+            saveUserData();
+            updateTransactionHistory();
+            
+            // Save withdrawal request to Firebase for admin review
+            const user = auth.currentUser;
+            if (user) {
+                const withdrawalId = 'withdrawal_' + Date.now();
+                database.ref('withdrawals/' + withdrawalId).set({
+                    userId: user.uid,
+                    userName: userData.name,
+                    upi: userData.upi,
+                    coins: coins,
+                    amount: coins / 100,
+                    status: 'pending',
+                    date: Date.now()
+                });
+            }
+            
+            // Telegram integration placeholder
+            const telegramMessage = `Withdrawal Request\nName: ${userData.name}\nUPI: ${userData.upi}\nAmount: ${coins} coins (₹${(coins/100).toFixed(2)})`;
+            console.log('Telegram message:', telegramMessage);
+            
+            alert('Withdrawal request submitted! We will process it within 24 hours.');
+            closeAllModals();
+        }
+
+        // Submit deposit request
+        function submitDepositRequest() {
+            const amount = parseInt(depositAmountInput.value) || 0;
+            const file = paymentScreenshot.files[0];
+            
+            if (!amount || amount < 10) {
+                alert('Please enter a valid amount (minimum ₹10)');
+                return;
+            }
+            
+            if (!file) {
+                alert('Please upload payment screenshot');
+                return;
+            }
+            
+            // In a real app, you would upload the file to Firebase Storage
+            // For now, we'll just simulate the process
+            
+            // Add to transaction history
+            userData.transactions.unshift({
+                type: 'deposit',
+                amount: amount,
+                description: 'Deposit request',
+                date: new Date().toLocaleDateString(),
+                status: 'pending'
+            });
+            
+            saveUserData();
+            updateTransactionHistory();
+            
+            // Save deposit request to Firebase for admin review
+            const user = auth.currentUser;
+            if (user) {
+                const depositId = 'deposit_' + Date.now();
+                database.ref('deposits/' + depositId).set({
+                    userId: user.uid,
+                    userName: userData.name,
+                    amount: amount,
+                    screenshot: 'uploaded_file_url', // In real app, this would be the file URL
+                    status: 'pending',
+                    date: Date.now()
+                });
+            }
+            
+            alert('Deposit request submitted! Admin will review and add coins to your account.');
+            closeAllModals();
+        }
+
+        // Update transaction history in UI
+        function updateTransactionHistory() {
+            const historyContainers = document.querySelectorAll('.transaction-history');
+            
+            historyContainers.forEach(container => {
+                container.innerHTML = '';
+                
+                userData.transactions.slice(0, 10).forEach(transaction => {
+                    const transactionEl = document.createElement('div');
+                    transactionEl.className = 'transaction-item';
+                    
+                    transactionEl.innerHTML = `
+                        <div class="transaction-info">
+                            <h4>${transaction.description}</h4>
+                            <p>${transaction.date}</p>
+                        </div>
+                        <div class="transaction-amount ${transaction.type === 'credit' ? 'success' : 'danger'}">
+                            ${transaction.type === 'credit' ? '+' : '-'}${transaction.amount}
+                        </div>
+                        <div class="status ${transaction.status}">${transaction.status}</div>
+                    `;
+                    
+                    container.appendChild(transactionEl);
+                });
+            });
+        }
+
+        // Update bet history in UI
+        function updateBetHistory() {
+            betHistory.innerHTML = '';
+            
+            userData.betHistory.slice(0, 10).forEach(bet => {
+                const betEl = document.createElement('div');
+                betEl.className = 'bet-history-item';
+                
+                betEl.innerHTML = `
+                    <div class="bet-history-number">${bet.type}: ${bet.number || bet.option}</div>
+                    <div class="bet-history-amount">${bet.amount}</div>
+                    <div class="bet-history-result ${bet.result}">${bet.result === 'win' ? 'WON' : 'LOST'}</div>
+                `;
+                
+                betHistory.appendChild(betEl);
+            });
+        }
+
+        // Save profile changes
+        function saveProfileChanges() {
+            userData.name = editNameInput.value.trim();
+            userData.upi = editUPIInput.value.trim();
+            
+            saveUserData();
+            updateUI();
+            alert('Profile updated successfully!');
+            closeAllModals();
+        }
+
+        // Share on WhatsApp
+        function shareOnWhatsApp() {
+            const message = `Join Xbattal and start earning coins! Use my referral code: ${userData.referralCode}`;
+            const url = `https://wa.me/?text=${encodeURIComponent(message)}`;
+            window.open(url, '_blank');
+        }
+
+        // Share on Telegram
+        function shareOnTelegram() {
+            const message = `Join Xbattal and start earning coins! Use my referral code: ${userData.referralCode}`;
+            const url = `https://t.me/share/url?url=https://xbattal.com&text=${encodeURIComponent(message)}`;
+            window.open(url, '_blank');
+        }
+
+        // Place bet in color trading game
+        function placeBet() {
+            const betAmount = parseInt(betAmountInput.value) || 0;
+            const totalBetAmount = betAmount * gameState.betMultiplier;
+            
+            if (!gameState.selectedNumber && !gameState.selectedOption) {
+                alert('Please select a number or option to bet on');
+                return;
+            }
+            
+            if (betAmount < 1) {
+                alert('Please enter a valid bet amount');
+                return;
+            }
+            
+            if (totalBetAmount > userData.balance) {
+                alert('Insufficient balance for this bet');
+                return;
+            }
+            
+            // Deduct bet amount
+            userData.balance -= totalBetAmount;
+            userData.stats.totalBets = (userData.stats.totalBets || 0) + 1;
+            updateUI();
+            
+            // Add to current bets
+            const bet = {
+                type: gameState.selectedNumber ? 'number' : 'option',
+                number: gameState.selectedNumber,
+                option: gameState.selectedOption,
+                amount: totalBetAmount,
+                multiplier: gameState.betMultiplier,
+                timestamp: Date.now()
+            };
+            
+            gameState.currentBets.push(bet);
+            
+            // Clear selection
+            gameState.selectedNumber = null;
+            gameState.selectedOption = null;
+            gameNumbers.forEach(n => n.classList.remove('selected'));
+            gameOptions.forEach(o => o.classList.remove('selected'));
+            document.querySelectorAll('.bet-amount').forEach(el => el.remove());
+            
+            alert(`Bet placed successfully! Amount: ${totalBetAmount} coins`);
+            saveUserData();
+        }
+
+        // Initialize game timer
+        function initializeGameTimer() {
+            gameState.timerInterval = setInterval(() => {
+                gameState.timer--;
+                
+                if (gameState.timer <= 0) {
+                    // Round ended, determine winner
+                    determineWinner();
+                    gameState.timer = 60;
+                }
+                
+                // Update timer display
+                const minutes = Math.floor(gameState.timer / 60);
+                const seconds = gameState.timer % 60;
+                gameTimer.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        // Determine winner of color trading round
+        function determineWinner() {
+            // Biased algorithm - user loses 80% of the time
+            const userWins = Math.random() > 0.8;
+            let winningNumber;
+            
+            if (userWins) {
+                // User wins - pick a random number from their bets
+                const userBets = gameState.currentBets.filter(bet => bet.user === auth.currentUser.uid);
+                if (userBets.length > 0) {
+                    const randomBet = userBets[Math.floor(Math.random() * userBets.length)];
+                    winningNumber = randomBet.number || randomBet.option;
+                } else {
+                    winningNumber = Math.floor(Math.random() * 9) + 1;
+                }
+            } else {
+                // User loses - pick a number they didn't bet on
+                const userBets = gameState.currentBets.filter(bet => bet.user === auth.currentUser.uid);
+                const userBetTypes = userBets.map(bet => bet.number || bet.option);
+                const allOptions = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'red', 'big'];
+                const availableOptions = allOptions.filter(option => !userBetTypes.includes(option));
+                
+                if (availableOptions.length > 0) {
+                    winningNumber = availableOptions[Math.floor(Math.random() * availableOptions.length)];
+                } else {
+                    winningNumber = Math.floor(Math.random() * 9) + 1;
+                }
+            }
+            
+            // Add to history
+            gameState.roundHistory.unshift({
+                number: winningNumber,
+                color: winningNumber === 'red' ? 'red' : (winningNumber === 'big' ? 'green' : 
+                      parseInt(winningNumber) <= 4 ? 'red' : 'green')
+            });
+            
+            // Keep only last 15 results
+            if (gameState.roundHistory.length > 15) {
+                gameState.roundHistory = gameState.roundHistory.slice(0, 15);
+            }
+            
+            // Update UI
+            updateGameHistory();
+            
+            // Check if user won
+            const userWinningBets = gameState.currentBets.filter(bet => 
+                (bet.number === winningNumber) || 
+                (bet.option === 'red' && winningNumber !== 'big' && parseInt(winningNumber) <= 4) ||
+                (bet.option === 'big' && winningNumber !== 'red' && parseInt(winningNumber) >= 5)
+            );
+            
+            if (userWinningBets.length > 0) {
+                const totalWin = userWinningBets.reduce((sum, bet) => sum + (bet.amount * 2), 0);
+                userData.balance += totalWin;
+                userData.stats.wins = (userData.stats.wins || 0) + 1;
+                
+                // Add to bet history
+                userWinningBets.forEach(bet => {
+                    userData.betHistory.unshift({
+                        type: bet.type,
+                        number: bet.number,
+                        option: bet.option,
+                        amount: bet.amount,
+                        result: 'win',
+                        winAmount: bet.amount * 2,
+                        date: new Date().toLocaleDateString()
+                    });
+                });
+                
+                updateUI();
+                saveUserData();
+                
+                alert(`Congratulations! You won ${totalWin} coins!`);
+            } else if (gameState.currentBets.length > 0) {
+                // User lost all bets
+                userData.stats.losses = (userData.stats.losses || 0) + 1;
+                
+                // Add to bet history
+                gameState.currentBets.forEach(bet => {
+                    userData.betHistory.unshift({
+                        type: bet.type,
+                        number: bet.number,
+                        option: bet.option,
+                        amount: bet.amount,
+                        result: 'lose',
+                        date: new Date().toLocaleDateString()
+                    });
+                });
+                
+                saveUserData();
+            }
+            
+            // Update bet history
+            updateBetHistory();
+            
+            // Reset bets for next round
+            gameState.currentBets = [];
+        }
+
+        // Update game history in UI
+        function updateGameHistory() {
+            gameHistory.innerHTML = '';
+            
+            gameState.roundHistory.forEach(round => {
+                const historyItem = document.createElement('div');
+                historyItem.className = `history-item ${round.color}`;
+                historyItem.textContent = round.number;
+                gameHistory.appendChild(historyItem);
+            });
+        }
+
+        // Load game history (placeholder)
+        function loadGameHistory() {
+            // In a real app, this would load from Firebase
+            for (let i = 0; i < 10; i++) {
+                const number = Math.floor(Math.random() * 9) + 1;
+                const color = number <= 4 ? 'red' : 'green';
+                gameState.roundHistory.push({ number, color });
+            }
+            updateGameHistory();
+        }
+
+        // Show message
+        function showMessage(element, message, type) {
+            element.textContent = message;
+            element.className = 'message ' + type;
+            element.style.display = 'block';
+            
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                element.style.display = 'none';
+            }, 5000);
+        }
+
+        // Initialize game features when app is shown
+        auth.onAuthStateChanged(user => {
+            if (user) {
+                initializeGameTimer();
+                loadGameHistory();
+            }
+        });
+    </script>
+</body>
+</html>
